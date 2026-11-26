@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>Media Harvester</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#g)" />
+        <path d="M12 6.5v7m0 0 3-3m-3 3-3-3" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+        <path d="M7.5 17.5h9" stroke="#fff" stroke-width="1.7" stroke-linecap="round" />
+        <defs>
+          <linearGradient id="g" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#4f46e5" />
+            <stop offset="1" stop-color="#8b5cf6" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="brand-name">Media Harvester</span>
+    </div>
+    <div class="host-wrap">
+      <span class="host" id="pageHost" title="">—</span>
+    </div>
+    <button class="icon-btn" id="rescan" title="重新扫描">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 11a8 8 0 1 0-2.3 5.6M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+  </header>
+
+  <nav class="filters" id="filters">
+    <button class="chip is-active" data-filter="all">全部<b>0</b></button>
+    <button class="chip" data-filter="image">图片<b>0</b></button>
+    <button class="chip" data-filter="video">视频<b>0</b></button>
+    <button class="chip" data-filter="audio">音频<b>0</b></button>
+    <button class="chip" data-filter="other">其他<b>0</b></button>
+  </nav>
+
+  <div class="toolbar">
+    <label class="check" title="全选当前列表">
+      <input type="checkbox" id="selectAll" />
+      <span>全选</span>
+    </label>
+    <input type="search" id="search" placeholder="筛选文件名或 URL…" spellcheck="false" />
+    <label class="switch" title="过滤掉页面中的小图标 / 追踪像素">
+      <input type="checkbox" id="hideSmall" checked />
+      <span>隐藏小图</span>
+    </label>
+  </div>
+
+  <div class="bili" id="biliBar" hidden>
+    <div class="bili-text">
+      <b id="biliTitle">哔哩哔哩 DASH</b>
+      <small id="biliHint">音画分离，需合成</small>
+    </div>
+    <div class="bili-acts">
+      <button class="ghost mini" id="biliPair">下载最佳音画</button>
+      <button class="ghost mini" id="biliCmd" title="复制 ffmpeg 合成命令">复制合成命令</button>
+    </div>
+  </div>
+
+  <main class="list" id="list"></main>
+
+  <footer class="foot">
+    <div class="status-row">
+      <span id="status">正在解析当前页面…</span>
+      <span class="sel-hint" id="selHint"></span>
+    </div>
+    <div class="progress" id="progress"><i></i></div>
+    <div class="foot-actions">
+      <button class="ghost" id="copy">复制链接</button>
+      <button class="primary" id="download">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 4v9m0 0 3.2-3.2M12 13 8.8 9.8M5 17.5h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span id="downloadLabel">批量下载</span>
+      </button>
+    </div>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
