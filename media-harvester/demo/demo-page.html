@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Media Harvester · 测试页面</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 15px/1.7 system-ui, "Segoe UI", "Microsoft YaHei", sans-serif;
+    color: #22262f;
+    background: #f7f8fc;
+  }
+  header {
+    padding: 48px 24px 32px;
+    background: linear-gradient(135deg, #4f46e5, #8b5cf6);
+    color: #fff;
+  }
+  header .wrap { max-width: 940px; margin: 0 auto; }
+  header h1 { margin: 0 0 8px; font-size: 26px; letter-spacing: -.4px; }
+  header p { margin: 0; opacity: .9; font-size: 14px; }
+  main { max-width: 940px; margin: 0 auto; padding: 28px 24px 80px; }
+  section {
+    background: #fff;
+    border: 1px solid #e6e8f0;
+    border-radius: 14px;
+    padding: 18px 20px 22px;
+    margin-bottom: 18px;
+  }
+  section h2 { font-size: 15px; margin: 0 0 4px; }
+  section .hint { margin: 0 0 16px; font-size: 12.5px; color: #7a8093; }
+  section .hint code {
+    background: #f1f2f8; border-radius: 4px; padding: 1px 5px; font-size: 11.5px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  figure { margin: 0; }
+  figure img { width: 100%; height: 130px; object-fit: cover; border-radius: 9px; display: block; background: #eceef5; }
+  figcaption { font-size: 11.5px; color: #7a8093; margin-top: 6px; }
+  audio, video { width: 100%; border-radius: 10px; background: #0f1220; }
+  .bg-tile {
+    height: 130px; border-radius: 10px;
+    background-image: url("https://picsum.photos/seed/harvester-bg/600/400");
+    background-size: cover; background-position: center;
+    display: grid; place-items: end start; padding: 10px;
+    color: #fff; font-size: 12px; text-shadow: 0 1px 3px rgba(0,0,0,.6);
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .row { grid-template-columns: 1fr; } }
+  a { color: #4f46e5; }
+  ul { margin: 0; padding-left: 20px; font-size: 13px; color: #4b5163; }
+  canvas { border-radius: 10px; border: 1px solid #e6e8f0; width: 100%; max-width: 320px; height: auto; }
+  .pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #eef0ff; color: #4f46e5; margin-left: 6px; vertical-align: 2px; }
+</style>
+<meta property="og:image" content="https://picsum.photos/seed/harvester-og/1200/630" />
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Media Harvester 测试页面</h1>
+    <p>本页覆盖了扩展的全部采集策略：IMG、srcset、picture、CSS 背景、video/audio、data URL、Blob、Canvas、a[href]、meta og:image。</p>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>1. &lt;img&gt; / srcset / &lt;picture&gt; <span class="pill">图片</span></h2>
+    <p class="hint">包含普通图片、<code>srcset</code> 多倍图、<code>&lt;picture&gt;</code> 响应式图、懒加载属性 <code>data-src</code>。</p>
+    <div class="grid">
+      <figure>
+        <img src="https://picsum.photos/seed/mh-1/800/600" alt="普通图片 1" />
+        <figcaption>普通 img</figcaption>
+      </figure>
+      <figure>
+        <img src="https://picsum.photos/seed/mh-2/600/400"
+             srcset="https://picsum.photos/seed/mh-2/600/400 1x, https://picsum.photos/seed/mh-2s/1200/800 2x"
+             alt="srcset 图片" />
+        <figcaption>srcset 2x</figcaption>
+      </figure>
+      <figure>
+        <picture>
+          <source srcset="https://picsum.photos/seed/mh-3/900/600" media="(min-width: 600px)" />
+          <img src="https://picsum.photos/seed/mh-3s/400/300" alt="picture 图片" />
+        </picture>
+        <figcaption>picture / source</figcaption>
+      </figure>
+      <figure>
+        <img data-src="https://picsum.photos/seed/mh-lazy/800/600"
+             src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600'%3E%3Crect width='100%25' height='100%25' fill='%23e8eaf3'/%3E%3Ctext x='50%25' y='50%25' font-size='28' fill='%238a90a2' text-anchor='middle'%3E懒加载占位%3C/text%3E%3C/svg%3E"
+             alt="懒加载图片" />
+        <figcaption>data-src 懒加载（占位图为内联 SVG）</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. CSS 背景图 <span class="pill">css:background</span></h2>
+    <p class="hint">来源于外部样式表，只能通过 <code>getComputedStyle</code> 拿到，DOM 中看不到 URL。</p>
+    <div class="grid">
+      <div class="bg-tile">background-image</div>
+      <div class="bg-tile" style="background-image:url('https://picsum.photos/seed/mh-inline/600/400')">内联 style 背景</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. 视频 <span class="pill">video</span></h2>
+    <p class="hint">含 <code>&lt;source&gt;</code> 子节点与 <code>poster</code> 封面，扩展会同时抓到视频和封面图。</p>
+    <video controls preload="metadata" poster="https://picsum.photos/seed/mh-poster/800/450">
+      <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4" />
+      <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm" type="video/webm" />
+    </video>
+  </section>
+
+  <section>
+    <h2>4. 音频 <span class="pill">audio</span></h2>
+    <p class="hint">含 <code>&lt;audio src&gt;</code> 与 <code>&lt;source&gt;</code> 两种写法。</p>
+    <div class="row">
+      <audio controls preload="none" src="https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3"></audio>
+      <audio controls preload="none">
+        <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3" type="audio/mpeg" />
+      </audio>
+    </div>
+  </section>
+
+  <section>
+    <h2>5. Canvas / Blob <span class="pill">canvas</span><span class="pill">blob</span></h2>
+    <p class="hint">Canvas 由脚本绘制后导出 PNG；下方按钮会创建一段 <code>blob:</code> 音频，用于验证 Blob 转码下载链路。</p>
+    <canvas id="cv" width="320" height="200"></canvas>
+    <p><button id="mkblob" style="padding:8px 14px;border:1px solid #d9dceb;background:#fff;border-radius:9px;cursor:pointer">生成 Blob 音频并插入页面</button></p>
+    <div id="blobHost"></div>
+  </section>
+
+  <section>
+    <h2>6. 链接与元信息 <span class="pill">a[href]</span><span class="pill">meta</span></h2>
+    <ul>
+      <li><a href="https://picsum.photos/seed/mh-link/1600/1200">指向一张大图（a[href]）</a></li>
+      <li><a href="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4">指向一个 mp4（a[href]）</a></li>
+      <li>页面 <code>&lt;head&gt;</code> 中写入了 <code>og:image</code>，扩展会把它也识别出来。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>如何使用</h2>
+    <p class="hint">点击浏览器工具栏中的 Media Harvester 图标 → 弹窗会自动扫描本页 → 按分类查看并下载。</p>
+    <ul>
+      <li>右上角环形箭头：重新扫描（页面内容变化后使用）</li>
+      <li>卡片左上角勾选框：多选；底部「批量下载」会下载选中项，未选中则下载当前筛选结果</li>
+      <li>卡片悬浮的圆形按钮：下载单个文件；双击卡片：在新标签页打开原资源</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+  // Canvas 绘图：验证 canvas 导出
+  (function draw() {
+    const cv = document.getElementById('cv');
+    const ctx = cv.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 320, 200);
+    g.addColorStop(0, '#4f46e5');
+    g.addColorStop(1, '#8b5cf6');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 320, 200);
+    ctx.fillStyle = 'rgba(255,255,255,.92)';
+    ctx.font = '600 20px system-ui, sans-serif';
+    ctx.fillText('Canvas → PNG', 24, 96);
+    ctx.font = '13px system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,.72)';
+    ctx.fillText('扩展会导出这块画布', 24, 124);
+  })();
+
+  // 生成 blob: 音频，验证 Blob 转码
+  document.getElementById('mkblob').addEventListener('click', async () => {
+    const host = document.getElementById('blobHost');
+    if (host.dataset.done) return;
+    host.dataset.done = '1';
+
+    // 造一段 1 秒的正弦波 WAV
+    const rate = 22050, seconds = 1, total = rate * seconds;
+    const buffer = new ArrayBuffer(44 + total * 2);
+    const view = new DataView(buffer);
+    const writeStr = (offset, str) => [...str].forEach((c, i) => view.setUint8(offset + i, c.charCodeAt(0)));
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + total * 2, true);
+    writeStr(8, 'WAVEfmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, rate, true);
+    view.setUint32(28, rate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, total * 2, true);
+    for (let i = 0; i < total; i++) {
+      const v = Math.sin((2 * Math.PI * 440 * i) / rate) * 0.3 * 32767;
+      view.setInt16(44 + i * 2, v, true);
+    }
+
+    const blob = new Blob([buffer], { type: 'audio/wav' });
+    const url = URL.createObjectURL(blob);
+
+    const audio = document.createElement('audio');
+    audio.controls = true;
+    audio.src = url;
+    const p = document.createElement('p');
+    p.style.fontSize = '12.5px';
+    p.style.color = '#7a8093';
+    p.textContent = `blob: URL → ${url.slice(0, 60)}…`;
+    host.append(audio, p);
+  });
+</script>
+</body>
+</html>
