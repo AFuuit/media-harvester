@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Media Harvester - 网页媒体提取器",
+  "version": "1.2.0",
+  "description": "自动解析当前网页中的图片、音频、视频等媒体资源，在弹窗中分类展示，并支持单个与批量下载。已适配哔哩哔哩 DASH 音视频轨道（主世界注入 + playurl 兜底）。",
+  "minimum_chrome_version": "116",
+
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "downloads",
+    "storage",
+    "offscreen"
+  ],
+
+  "host_permissions": [
+    "<all_urls>"
+  ],
+
+  "action": {
+    "default_title": "Media Harvester",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
