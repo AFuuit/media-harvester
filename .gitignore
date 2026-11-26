@@ -1,0 +1,22 @@
+# 签名私钥：决定扩展 ID，绝不能提交
+*.pem
+
+# 打包产物（由源码 + pem 随时重新生成）
+dist/*.crx
+dist/*.zip
+
+# 带版本号的解压副本（仓库内统一使用 media-harvester/）
+/media-harvester-[0-9]*/
+
+# 与项目无关的个人文件
+*.appxbundle
+/新建*.txt
+
+# 系统与编辑器
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+
+# WorkBuddy 的工作记录（本地数据，不属于源码）
+.workbuddy/

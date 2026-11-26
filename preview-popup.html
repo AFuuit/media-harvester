@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>Media Harvester · 弹窗视觉预览</title>
+<link rel="stylesheet" href="media-harvester/popup/popup.css" />
+</head>
+<body>
+  <!-- 该文件仅用于本地视觉预览，不属于扩展本体 -->
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#g)" />
+        <path d="M12 6.5v7m0 0 3-3m-3 3-3-3" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+        <path d="M7.5 17.5h9" stroke="#fff" stroke-width="1.7" stroke-linecap="round" />
+        <defs>
+          <linearGradient id="g" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#4f46e5" /><stop offset="1" stop-color="#8b5cf6" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="brand-name">Media Harvester</span>
+    </div>
+    <div class="host-wrap"><span class="host" id="pageHost" title="">example.com</span></div>
+    <button class="icon-btn" id="rescan" title="重新扫描">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 11a8 8 0 1 0-2.3 5.6M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+  </header>
+
+  <nav class="filters" id="filters">
+    <button class="chip is-active" data-filter="all">全部<b>0</b></button>
+    <button class="chip" data-filter="image">图片<b>0</b></button>
+    <button class="chip" data-filter="video">视频<b>0</b></button>
+    <button class="chip" data-filter="audio">音频<b>0</b></button>
+    <button class="chip" data-filter="other">其他<b>0</b></button>
+  </nav>
+
+  <div class="toolbar">
+    <label class="check"><input type="checkbox" id="selectAll" /><span>全选</span></label>
+    <input type="search" id="search" placeholder="筛选文件名或 URL…" spellcheck="false" />
+    <label class="switch"><input type="checkbox" id="hideSmall" checked /><span>隐藏小图</span></label>
+  </div>
+
+  <main class="list" id="list"></main>
+
+  <footer class="foot">
+    <div class="status-row">
+      <span id="status">正在解析当前页面…</span>
+      <span class="sel-hint" id="selHint"></span>
+    </div>
+    <div class="progress" id="progress"><i></i></div>
+    <div class="foot-actions">
+      <button class="ghost" id="copy">复制链接</button>
+      <button class="primary" id="download">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 4v9m0 0 3.2-3.2M12 13 8.8 9.8M5 17.5h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span id="downloadLabel">批量下载</span>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    // ---- chrome API 垫片，仅用于预览 ----
+    const I = (seed, w, h) => `https://picsum.photos/seed/${seed}/${w}/${h}`;
+    const MOCK = [
+      { url: I('mh-1', 800, 600), type: 'image', width: 800, height: 600, size: 184320, sources: ['<img>'] },
+      { url: I('mh-2', 600, 400), type: 'image', width: 1200, height: 800, size: 942080, sources: ['srcset'] },
+      { url: I('mh-3', 900, 600), type: 'image', width: 900, height: 600, size: 512000, sources: ['<picture>'] },
+      { url: I('mh-poster', 800, 450), type: 'image', width: 800, height: 450, size: 233472, sources: ['poster'] },
+      { url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4', type: 'video', width: 960, height: 540, size: 1153433, sources: ['<video>'], poster: I('mh-poster', 800, 450) },
+      { url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm', type: 'video', width: 960, height: 540, size: 981000, sources: ['<video>'], stream: false },
+      { url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/stream.m3u8', type: 'video', size: 0, sources: ['network'], stream: true, note: 'HLS 播放列表' },
+      { url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3', type: 'audio', size: 445644, sources: ['<audio>'] },
+      { url: 'https://example.com/media/podcast-ep12.m4a', type: 'audio', size: 12648448, sources: ['network'] },
+      { url: 'https://example.com/media/notes.vtt', type: 'other', size: 2048, sources: ['<track>'] },
+      { url: I('h-extra-1', 700, 700), type: 'image', width: 700, height: 700, size: 341000, sources: ['css:background'] },
+      { url: I('h-extra-2', 640, 480), type: 'image', width: 640, height: 480, size: 287000, sources: ['<a>'], inFrame: true }
+    ];
+    window.chrome = {
+      runtime: { sendMessage: async (msg) => (msg.type === 'SCAN' ? { ok: true, items: MOCK, page: { host: 'example.com', title: 'Demo' } } : { ok: true, id: 1 }), onMessage: { addListener() {} } },
+      tabs: { query: async () => [{ id: 1, url: 'https://example.com/gallery' }], create: async () => {} },
+      storage: { local: { get: async (d) => d, set: async () => {} } },
+      downloads: {}
+    };
+  </script>
+  <script src="media-harvester/popup/popup.js"></script>
+</body>
+</html>
